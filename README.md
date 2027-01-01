@@ -1,99 +1,52 @@
 # DS3 Session Expansion
 
-**黑暗之魂3 · 破解封号 · 联机从 6 人扩到 7 人（测试中）**
+黑暗之魂3，破解封号 + 联机扩容。
 
-**Dark Souls III · Ban Bypass · 6-Player Limit Raised to 7 (in testing)**
+原版一个房间最多 6 个人。我想看看能不能塞进第 7 个，往后更多。
 
-原版最多 6 人联机。这个项目直接改游戏本体：先破解官方封号判定，
-再突破写死的人数上限，把第 7 个人塞进房间。7 人只是第一步，
-目标是彻底去掉这个上限。
+封号那部分已经破解了，就是之前「无封魂三」那套开关改动。扩容还在测试，没实机跑通，别当成品下。只在私人联机里测，别上官服。动手之前先备份游戏文件。
 
-The game caps sessions at 6 players. This project modifies the game
-itself: it bypasses the official ban check, then breaks the hard-coded
-player limit to get a 7th player into the room. Seven is only the
-first step — the goal is removing the limit entirely.
+## 现在做到哪了
 
-> ⚠️ **Status / 状态：experimental, NOT verified in game.**
-> 实验阶段，**尚未实机验证**。第 7 人能否进房、生成幻影、同步动作与
-> 伤害、正常退出，全部待测。Private sessions only — do not use on
-> official servers. 仅限私人会话，**不要在官方服务器使用**，有封号与
-> 游戏文件损坏风险，使用前务必备份游戏文件与原版 EXE。
+我把 1.15.2 的 EXE 逆了一遍。远程玩家在游戏里只有 5 个位置（加上房主正好 6 人），分配大小、循环次数、上限判断全是写死的，一共 15 处，已经逐个对过字节。
 
-## What was found / 逆向结论
+麻烦的地方有两个：
 
-- Remote players are hard-coded as 5 `PlayerGameData` slots
-  (`exe+5950F4` allocates `0x2EA0` bytes; `exe+597100` returns 5).
-  远程玩家写死 5 槽：分配大小、构造次数、查找/清理循环、上限判断
-  共 15 个立即数位点，全部逐字节核实。
-- New-peer index allocation (`exe+78CA30`) has no full-room check in the
-  Frpg layer; a full session would write index `-1` into the peer list.
-  新 peer 分配路径无满员检查，扩容必须自加 `-1` 检查（DLL hook）。
-- The character container is dynamically counted and does not block a
-  7th player. 角色容器动态计数，不拦第 7 人。
-- A 6-slot phantom object (`[GameMan+C60]`, inline `6 × 0x1C`) cannot
-  simply be patched to 7 — it would overflow adjacent fields. It needs
-  a shadow-array hook (DLL). 6 槽幻影对象内嵌数组，改计数会溢出，
-  需 DLL 影子数组方案。
-- Still unknown: Sprj peer-vector writer, matchmaking-layer limits,
-  player-number / phantom-type allocation, packet routing.
-  未知项：Sprj peer 表写入者、匹配层上限、player number 分配、包路由。
+- 房间满了之后游戏不检查，新进来的人会拿到一个 -1 的编号直接写进名单。所以扩容的同时得自己加一道满员检查。
+- 还有个幻影列表只有 6 格，后面紧贴着别的字段，硬改成 7 格会把后面的数据冲掉。这个得靠 DLL 在旁边另开一块地方接住第 7 个人。
 
-Full analysis: [`reports/peer-index-alloc.md`](reports/peer-index-alloc.md).
+好消息是角色本身没有人数上限，卡人的就是上面这些写死的数字。
 
-## Deliverable 1 — DLL (runtime) / DLL 运行时版
+还没摸清的：Sprj 那张 peer 表到底是谁在写、匹配层有没有别的上限、幻影编号怎么分配。详细记录在 [`reports/peer-index-alloc.md`](reports/peer-index-alloc.md)。
 
-Source in [`dll/`](dll/). Applies the 12 patch groups in memory with
-per-site original-value verification (mismatch = skip, never blind-write),
-plus hooks for the `-1` check and the 6-slot shadow array (both currently
-stubs, disabled until verified). Must be injected early, before the
-`PlayerGameData` array is constructed.
+## 两种改法
 
-源码在 `dll/`。内存中逐条校验原值后 patch（对不上跳过，绝不盲写）；
-两个 hook 目前是桩、未启用。必须在游戏构造玩家数组前早期注入。
+**DLL 版**（源码在 [`dll/`](dll/)）：注入游戏内存里改，改之前逐处校验原值，对不上就跳过，不盲写。满员检查和第 7 格幻影也走 DLL。得赶在游戏建好玩家名单之前注入，也就是启动早期。两个 hook 还没启用，等核实完再开。
 
-Build / 构建（MSVC x64，未实际编译验证）：
+构建（MSVC x64，我还没实际编译过）：
 
 ```bat
 cmake -S dll -B dll/build -A x64
 cmake --build dll/build --config Release
 ```
 
-## Deliverable 2 — EXE patcher (offline) / EXE 离线 patch 版
-
-[`patch_exe.py`](patch_exe.py) reads your exe, verifies all 15 sites,
-and writes a **new** file — it refuses to overwrite the input or an
-existing output. Back up the original first.
-
-读取 EXE、校验全部 15 个位点、写出**新文件**；拒绝覆盖原文件与已有
-输出。先备份原版。
+**EXE 版**（[`patch_exe.py`](patch_exe.py)）：直接改 EXE 文件，15 处全部校验通过才写，写出来是新文件，不动你原来的。
 
 ```bash
-python patch_exe.py DarkSoulsIII.exe DarkSoulsIII_7p.exe --dry-run  # verify only
+python patch_exe.py DarkSoulsIII.exe DarkSoulsIII_7p.exe --dry-run
 python patch_exe.py DarkSoulsIII.exe DarkSoulsIII_7p.exe
 ```
 
-Note: the EXE patch covers the 12 immediate-value groups only. The
-6th-byte initialization (P12), the `-1` check, and the 6-slot shadow
-array are DLL-only, so the patched EXE alone is **not** a complete
-7-player build yet.
+注意 EXE 版只改了那 15 处数字。满员检查、第 7 格幻影这些都在 DLL 里，所以光改 EXE 还凑不齐一个能用的 7 人版。
 
-注意：EXE patch 只覆盖 12 组立即数。第 6 字节清零（P12）、满员
-`-1` 检查、6 槽影子数组都在 DLL 里，单靠改好的 EXE 还不是完整的
-7 人版本。
+## 后面打算
 
-## Roadmap / 路线
+先在 x64dbg 里把 hook 的位置核实完，编译 DLL，私人房间里测第 7 个人能不能进、能不能生成、动作伤害同步正不正常、退出来会不会崩。这一步过了，再往 10 人、16 人、32 人压。所谓「无数人」不存在，最后卡住的一定是带宽和同步量，不是某个数字。
 
-1. Verify hook sites in x64dbg (`78CAAF..78CD45`, 19 `mov/cmp 6` sites).
-2. Build the DLL on Windows; test 7th player join/spawn/sync/exit in a
-   private session.
-3. Trace the Sprj peer-vector writer and matchmaking limits.
-4. Only then consider larger sessions (10/16/32) — "unlimited" is bounded
-   by bandwidth, CPU, and sync volume, not by a single constant.
+---
 
-## Disclaimer / 免责声明
+Dark Souls III ban bypass + session expansion. The game caps a room at 6 players; I'm trying to fit a 7th, and more after that. The ban bypass part works (the old "No ban DS3" switch changes). The expansion is still untested in game — don't treat it as finished. Private sessions only, stay off the official servers, back up your game files first.
 
-Unofficial fan research, not affiliated with FromSoftware or Bandai
-Namco. Use at your own risk; back up your game files and executable first.
+Reverse engineering notes (v1.15.2): remote players get exactly 5 hard-coded slots, 15 immediate-value sites verified byte by byte. Two problems: the game never checks for a full room (a 7th peer would get index -1 written into the list), and the 6-slot phantom array sits flush against other fields, so it can't just be patched to 7. Both need the DLL. The EXE patcher alone isn't a complete 7-player build yet.
 
-非官方粉丝研究，与 FromSoftware / Bandai Namco 无关。风险自负，
-使用前备份游戏文件与 EXE。
+Unofficial fan project, not affiliated with FromSoftware or Bandai Namco. Use at your own risk.
