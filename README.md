@@ -1,15 +1,17 @@
 # DS3 Session Expansion
 
-**Ban Bypass + 7-Player Session Expansion / 破解封号 + 7 人联机扩容**
+**黑暗之魂3 · 破解封号 · 联机从 6 人扩到 7 人（测试中）**
 
-A research project on the *Dark Souls III* (v1.15.2) session layer: the
-existing Ban Bypass switch changes, plus an experimental expansion of the
-remote-player limit from 5 to 6 (7 players total including the host),
-delivered two ways — a runtime DLL and an offline EXE patcher.
+**Dark Souls III · Ban Bypass · 6-Player Limit Raised to 7 (in testing)**
 
-基于《黑暗之魂3》1.15.2 会话层的逆向研究：在原有破解封号开关改动之上，
-实验性地把远程玩家上限从 5 扩到 6（连房主共 7 人），提供 DLL 运行时
-注入与 EXE 离线 patch 两种交付方式。
+原版最多 6 人联机。这个项目直接改游戏本体：先破解官方封号判定，
+再突破写死的人数上限，把第 7 个人塞进房间。7 人只是第一步，
+目标是彻底去掉这个上限。
+
+The game caps sessions at 6 players. This project modifies the game
+itself: it bypasses the official ban check, then breaks the hard-coded
+player limit to get a 7th player into the room. Seven is only the
+first step — the goal is removing the limit entirely.
 
 > ⚠️ **Status / 状态：experimental, NOT verified in game.**
 > 实验阶段，**尚未实机验证**。第 7 人能否进房、生成幻影、同步动作与
