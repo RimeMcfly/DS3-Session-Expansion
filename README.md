@@ -1,13 +1,13 @@
 # DS3 Session Expansion
 
-**黑暗之魂3 · 无封号开关 + 7 人联机扩容实验 / Dark Souls III: No-Ban switch + 7-player session expansion**
+**Ban Protection + 7-Player Session Expansion / 封号防护 + 7 人联机扩容**
 
 A research project on the *Dark Souls III* (v1.15.2) session layer: the
-existing No-Ban switch changes, plus an experimental expansion of the
+existing Ban Protection switch changes, plus an experimental expansion of the
 remote-player limit from 5 to 6 (7 players total including the host),
 delivered two ways — a runtime DLL and an offline EXE patcher.
 
-基于《黑暗之魂3》1.15.2 会话层的逆向研究：在原有 No-Ban 开关改动之上，
+基于《黑暗之魂3》1.15.2 会话层的逆向研究：在原有封号防护开关改动之上，
 实验性地把远程玩家上限从 5 扩到 6（连房主共 7 人），提供 DLL 运行时
 注入与 EXE 离线 patch 两种交付方式。
 
