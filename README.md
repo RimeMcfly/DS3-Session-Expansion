@@ -15,7 +15,7 @@ delivered two ways — a runtime DLL and an offline EXE patcher.
 > 实验阶段，**尚未实机验证**。第 7 人能否进房、生成幻影、同步动作与
 > 伤害、正常退出，全部待测。Private sessions only — do not use on
 > official servers. 仅限私人会话，**不要在官方服务器使用**，有封号与
-> 存档损坏风险，使用前务必备份存档与原版 EXE。
+> 游戏文件损坏风险，使用前务必备份游戏文件与原版 EXE。
 
 ## What was found / 逆向结论
 
@@ -91,7 +91,7 @@ array are DLL-only, so the patched EXE alone is **not** a complete
 ## Disclaimer / 免责声明
 
 Unofficial fan research, not affiliated with FromSoftware or Bandai
-Namco. Use at your own risk; back up your save and executable first.
+Namco. Use at your own risk; back up your game files and executable first.
 
 非官方粉丝研究，与 FromSoftware / Bandai Namco 无关。风险自负，
-使用前备份存档与 EXE。
+使用前备份游戏文件与 EXE。
