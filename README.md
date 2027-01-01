@@ -1,6 +1,6 @@
-# No-Ban Dark Souls III — 7-Player Session Experiment
+# DS3 Session Expansion
 
-**黑暗之魂3 · 无封号开关 + 7 人联机扩容实验**
+**黑暗之魂3 · 无封号开关 + 7 人联机扩容实验 / Dark Souls III: No-Ban switch + 7-player session expansion**
 
 A research project on the *Dark Souls III* (v1.15.2) session layer: the
 existing No-Ban switch changes, plus an experimental expansion of the
